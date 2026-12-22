@@ -1,12 +1,40 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>صوت مدرستي</title>
-</head>
-<body style="font-family:sans-serif;text-align:center;padding:50px;background:#f0f7ff">
+<style>
+body{font-family:sans-serif;background:#eef5ff;margin:0;padding:15px;color:#123}
+h1{text-align:center;color:#0756b8}
+.card{background:#fff;border-radius:15px;padding:15px;margin:15px 0;box-shadow:0 2px 8px #0002}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #bbb;font-size:16px;box-sizing:border-box}
+button{background:#0756b8;color:#fff;border:0;font-weight:bold}
+.post{background:#f7faff;border-right:5px solid #0756b8;padding:10px;margin:10px 0;border-radius:10px}
+small{color:#666}
+</style></head><body>
 <h1>🎓 صوت مدرستي</h1>
-<p>الموقع خدام! قريبا غادي نكملوه.</p>
-</body>
-</html>
+<div class="card"><h2>📢 صوت التلاميذ</h2>
+<input id="name" placeholder="الاسم (اختياري)">
+<input id="cls" placeholder="القسم، مثال: 3/2">
+<select id="type"><option>اقتراح</option><option>شكاية</option><option>شكر</option><option>طلب</option></select>
+<textarea id="msg" placeholder="كتب صوتك هنا..."></textarea>
+<button onclick="add('voice')">نشر صوتي</button><div id="voices"></div></div>
+
+<div class="card"><h2>📰 أخبار المدرسة</h2>
+<input id="title" placeholder="عنوان الخبر">
+<textarea id="news" placeholder="كتب الخبر أو الإعلان..."></textarea>
+<button onclick="add('news')">نشر الخبر</button><div id="newsList"></div></div>
+
+<script>
+let data=JSON.parse(localStorage.getItem('sawt')||'[]');
+function show(){
+ voices.innerHTML=data.filter(x=>x.k=='voice').map(x=>`<div class="post"><b>${x.type}</b> - ${x.name||'مجهول'} - ${x.cls}<p>${x.msg}</p><small>${x.date}</small></div>`).join('')||'لا يوجد صوت بعد';
+ newsList.innerHTML=data.filter(x=>x.k=='news').map(x=>`<div class="post"><b>${x.title}</b><p>${x.msg}</p><small>${x.date}</small></div>`).join('')||'لا توجد أخبار بعد';
+}
+function add(k){
+ let x=k=='voice'?{k,name:name.value,cls:cls.value,type:type.value,msg:msg.value}:{k,title:title.value,msg:news.value};
+ if(!x.msg)return alert('كتب شي حاجة أولا');
+ x.date=new Date().toLocaleString('ar-MA');data.unshift(x);
+ localStorage.setItem('sawt',JSON.stringify(data));show();alert('تنشر ✅');
+}
+show();
+</script></body></html>
